@@ -1,0 +1,31 @@
+version: '3.8'
+
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    ports:
+      - "7860:7860"  # HuggingFace Spaces compatible port
+      - "8000:8000"  # Backend API
+      - "3000:3000"  # Frontend
+    environment:
+      - NODE_ENV=production
+      - BACKEND_PORT=8000
+      - FRONTEND_PORT=3000
+    env_file:
+      - .env
+    volumes:
+      # Mount for development (comment out for production)
+      - ./backend:/app/backend
+      - ./frontend/app:/app/frontend/app
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/healthz"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+    restart: unless-stopped
+
+volumes:
+  app-data:
